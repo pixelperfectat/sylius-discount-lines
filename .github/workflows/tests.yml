@@ -18,6 +18,5 @@ jobs:
       # The maintainers' code style and architecture checks come from a private package. The
       # tests need none of them.
       - run: composer remove --dev pixelperfectat/symfony-standards --no-update --no-interaction
-      - run: composer config --unset repositories
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/phpunit --testsuite unit

@@ -16,12 +16,6 @@
     "phpunit/phpunit": "^13.5",
     "pixelperfectat/symfony-standards": "^0.3"
   },
-  "repositories": [
-    {
-      "type": "composer",
-      "url": "https://gitlab.com/api/v4/group/3871390/-/packages/composer/packages.json"
-    }
-  ],
   "autoload": {
     "psr-4": {
       "PixelPerfect\\SyliusDiscountLinesBundle\\": "src/"
