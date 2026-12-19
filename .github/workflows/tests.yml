@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: mbstring
+          tools: composer
+      # The maintainers' code style and architecture checks come from a private package. The
+      # tests need none of them.
+      - run: composer remove --dev pixelperfectat/symfony-standards --no-update --no-interaction
+      - run: composer config --unset repositories
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpunit --testsuite unit
