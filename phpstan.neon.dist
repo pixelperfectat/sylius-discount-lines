@@ -1,0 +1,10 @@
+includes:
+    - vendor/pixelperfectat/symfony-standards/config/bundle.neon
+
+parameters:
+    paths:
+        - src
+        - tests
+        - config
+    excludePaths:
+        - tests/Fixtures
