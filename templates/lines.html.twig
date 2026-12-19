@@ -1,0 +1,31 @@
+{#
+    One line per discount: the promotion's name, the coupon code as a chip when the promotion is the
+    order's coupon, and the amount taken off. With more than one line a "You save" line adds them up.
+    Give it the order: {% include '@SyliusDiscountLines/lines.html.twig' with { order: order } %}
+    The prices before discounts are in pp_discount_summary(order).itemsBeforeDiscounts.
+#}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+
+{% set summary = pp_discount_summary(order) %}
+
+{% if summary.lines is not empty %}
+    <div class="pp-dl" data-pp-dl>
+        {% for line in summary.lines %}
+            <div class="pp-dl-line pp-dl-line--{{ line.kind.name|lower }} d-flex align-items-center gap-2 mb-2 text-success" data-pp-dl-line>
+                <div class="pp-dl-label d-flex flex-wrap align-items-center gap-2">
+                    <span>{{ line.label }}</span>
+                    {% if line.couponCode is not null %}
+                        <span class="pp-dl-chip badge text-bg-success">{{ line.couponCode }}</span>
+                    {% endif %}
+                </div>
+                <div class="pp-dl-amount ms-auto text-end text-nowrap">{{ money.convertAndFormat(-line.amount) }}</div>
+            </div>
+        {% endfor %}
+        {% if summary.lines|length > 1 %}
+            <div class="pp-dl-save d-flex align-items-center gap-2 mb-2 fw-bold text-success" data-pp-dl-save>
+                <div>{{ 'you_save'|trans({}, 'pp_discount_lines') }}</div>
+                <div class="ms-auto text-end text-nowrap">{{ money.convertAndFormat(summary.totalSaved) }}</div>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}
