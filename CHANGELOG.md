@@ -13,4 +13,5 @@ All notable changes to this package are in this file. The format follows
 - The price of the items before discounts (`DiscountSummary::itemsBeforeDiscounts`) and the total
   saved (`DiscountSummary::totalSaved()`).
 - The Twig function `pp_discount_summary(order)` and the template `@SyliusDiscountLines/lines.html.twig`
-  with a "You save" line for two or more discounts, and `lines_table.html.twig` with the same lines as table rows. English and German text.
+  with a "You save" line for two or more discounts, and `lines_table.html.twig` with the same lines as table rows. Both take an optional
+  `couponRemove` (label and attributes) for a remove button after the coupon chip. English and German text.

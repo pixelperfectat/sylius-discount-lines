@@ -42,6 +42,8 @@ choose where the lines go.
 
 `@SyliusDiscountLines/lines_table.html.twig` renders the same lines as table rows (a label cell and an amount cell), for a table of totals.
 
+Pass `couponRemove: { label: 'Remove coupon', attributes: { 'data-action': '...' } }` to either template to put a remove button (`.pp-dl-remove`, a Bootstrap close button) after the coupon chip. The attributes are yours; the bundle knows nothing of your cart component.
+
 `pp_discount_summary(order)` returns a `DiscountSummary` with `itemsBeforeDiscounts` (minor units),
 `lines` (each with `label`, `amount`, `kind` and `couponCode`) and `totalSaved()`.
 

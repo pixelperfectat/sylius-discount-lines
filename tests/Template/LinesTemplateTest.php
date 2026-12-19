@@ -64,7 +64,24 @@ final class LinesTemplateTest extends TestCase
         self::assertStringContainsString('7.72', $html);
     }
 
-    private function render(Order $order, string $template = '@SyliusDiscountLines/lines.html.twig'): string
+    #[Test]
+    public function itAddsARemoveButtonOnlyToTheCouponLineWhenTheHostAsksForOne(): void
+    {
+        $remove = ['label' => 'Remove coupon', 'attributes' => ['data-action' => 'click->x#remove']];
+
+        $with = $this->render(self::orderWithTwoDiscounts(), '@SyliusDiscountLines/lines.html.twig', $remove);
+        self::assertSame(1, substr_count($with, 'pp-dl-remove'));
+        self::assertStringContainsString('aria-label="Remove coupon"', $with);
+        self::assertStringContainsString('data-action="click-&gt;x#remove"', $with);
+
+        $table = $this->render(self::orderWithTwoDiscounts(), '@SyliusDiscountLines/lines_table.html.twig', $remove);
+        self::assertSame(1, substr_count($table, 'pp-dl-remove'));
+
+        self::assertStringNotContainsString('pp-dl-remove', $this->render(self::orderWithTwoDiscounts()));
+    }
+
+    /** @param array<string, mixed> $extra */
+    private function render(Order $order, string $template = '@SyliusDiscountLines/lines.html.twig', array $extra = []): string
     {
         $loader = new FilesystemLoader();
         $loader->addPath(dirname(__DIR__, 2).'/templates', 'SyliusDiscountLines');
@@ -73,7 +90,7 @@ final class LinesTemplateTest extends TestCase
         $twig->addExtension(new DiscountSummaryExtension(new OrderDiscountReader()));
         $twig->addFilter(new TwigFilter('trans', static fn (string $key): string => $key));
 
-        return $twig->render($template, ['order' => $order]);
+        return $twig->render($template, ['order' => $order] + ($extra === [] ? [] : ['couponRemove' => $extra]));
     }
 
     private static function orderWithTwoDiscounts(): Order

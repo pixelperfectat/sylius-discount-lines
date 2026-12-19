@@ -13,6 +13,9 @@
             {{ line.label }}
             {% if line.couponCode is not null %}
                 <span class="pp-dl-chip badge text-bg-success">{{ line.couponCode }}</span>
+                {% if couponRemove is defined %}
+                    <button type="button" class="pp-dl-remove btn-close btn-close-white" aria-label="{{ couponRemove.label }}"{% for name, value in couponRemove.attributes|default({}) %} {{ name }}="{{ value }}"{% endfor %}></button>
+                {% endif %}
             {% endif %}
             :
         </td>
