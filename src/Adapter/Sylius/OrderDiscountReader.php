@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PixelPerfect\SyliusDiscountLinesBundle\Adapter\Sylius;
+
+use PixelPerfect\SyliusDiscountLinesBundle\Model\DiscountKind;
+use PixelPerfect\SyliusDiscountLinesBundle\Model\DiscountLine;
+use PixelPerfect\SyliusDiscountLinesBundle\Model\DiscountSummary;
+use Sylius\Component\Core\Model\AdjustmentInterface;
+use Sylius\Component\Core\Model\OrderInterface;
+
+/**
+ * Turns the promotion adjustments of an order into one line per promotion. Sylius shares an order
+ * discount out over every unit, so the amounts of one promotion are added up by its label (the
+ * promotion's name). The coupon code is not on the adjustment: it is put on the line of the
+ * promotion that owns the order's coupon.
+ */
+final class OrderDiscountReader
+{
+    private const array KINDS = [
+        AdjustmentInterface::ORDER_UNIT_PROMOTION_ADJUSTMENT => DiscountKind::Items,
+        AdjustmentInterface::ORDER_ITEM_PROMOTION_ADJUSTMENT => DiscountKind::Items,
+        AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT => DiscountKind::Order,
+        AdjustmentInterface::ORDER_SHIPPING_PROMOTION_ADJUSTMENT => DiscountKind::Shipping,
+    ];
+
+    public function read(OrderInterface $order): DiscountSummary
+    {
+        /** @var array<string, array{label: string, kind: DiscountKind, amount: int}> $sums */
+        $sums = [];
+        foreach ($order->getAdjustmentsRecursively() as $adjustment) {
+            $kind = self::KINDS[$adjustment->getType() ?? ''] ?? null;
+            if (null === $kind || 0 === $adjustment->getAmount()) {
+                continue;
+            }
+            $label = (string) $adjustment->getLabel();
+            $key = $kind->value.'|'.$label;
+            $sums[$key] ??= ['label' => $label, 'kind' => $kind, 'amount' => 0];
+            $sums[$key]['amount'] += -$adjustment->getAmount();
+        }
+
+        $coupon = $order->getPromotionCoupon();
+        $couponLabel = $coupon?->getPromotion()?->getName();
+        $couponCode = $coupon?->getCode();
+
+        $lines = [];
+        foreach ($sums as $sum) {
+            $lines[] = new DiscountLine(
+                $sum['label'],
+                $sum['amount'],
+                $sum['kind'],
+                DiscountKind::Order === $sum['kind'] && null !== $couponLabel && $couponLabel === $sum['label'] ? $couponCode : null,
+            );
+        }
+        usort($lines, static fn (DiscountLine $a, DiscountLine $b): int => $a->kind->value <=> $b->kind->value);
+
+        $gross = 0;
+        foreach ($order->getItems() as $item) {
+            $gross += $item->getUnitPrice() * $item->getQuantity();
+        }
+
+        // Not getItemsSubtotal(): Sylius takes the unit discounts off that figure.
+        return new DiscountSummary($gross, $lines);
+    }
+}
