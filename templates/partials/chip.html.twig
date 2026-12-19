@@ -1,0 +1,11 @@
+{# One chip: icon, then the text (the promotion's name, or the coupon code), then the remove cross.
+   Inputs: line, text, remove (the host's couponRemove or null), cross (show the cross?). #}
+<span class="pp-dl__chip pp-dl__chip--{{ line.couponCode is not null ? 'coupon' : 'automatic' }}">
+    {% include '@SyliusDiscountLines/partials/icon.html.twig' with { name: line.couponCode is not null ? 'tag' : 'percent' } only %}
+    <span class="{{ line.couponCode is not null and text == line.couponCode ? 'pp-dl__code' : 'pp-dl__chip-text' }}">{{ text }}</span>
+    {% if cross and remove is not null and line.couponCode is not null %}
+        <button type="button" class="pp-dl__remove" aria-label="{{ remove.label }}"{% for name, value in remove.attributes|default({}) %} {{ name }}="{{ value }}"{% endfor %}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        </button>
+    {% endif %}
+</span>

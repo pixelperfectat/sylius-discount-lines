@@ -1,0 +1,67 @@
+/*
+ * Discount lines: default look (neutral greys, one muted green for the savings). Override the custom
+ * properties on :root or any ancestor to match a theme; every colour here is one of them.
+ * Variants (class on the wrapper): .pp-dl--a (default) .. .pp-dl--d.
+ */
+:root {
+    --pp-dl-chip-bg: #eceff1;
+    --pp-dl-chip-ink: #37474f;
+    --pp-dl-auto-bg: #f5f5f5;
+    --pp-dl-auto-ink: #546e7a;
+    --pp-dl-save: #2e7d5b;
+    --pp-dl-rule: #eceff1;
+    --pp-dl-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.pp-dl { display: block; margin: 0; padding: 0; }
+
+.pp-dl__line { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding: 0.3rem 0; }
+tr.pp-dl__line { display: table-row; }
+tr.pp-dl__line > td, tr.pp-dl__summary > td { padding: 0.3rem 0; border: 0; }
+
+.pp-dl__label { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; min-width: 0; }
+td.pp-dl__label { display: table-cell; }
+.pp-dl__name { color: var(--pp-dl-save); overflow-wrap: anywhere; }
+
+.pp-dl__amount { flex: none; color: var(--pp-dl-save); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+.pp-dl__icon { flex: none; width: 1em; height: 1em; }
+
+.pp-dl__chip {
+    display: inline-flex; align-items: center; gap: 0.35em;
+    padding: 0.1em 0.6em; border-radius: 999px;
+    background: var(--pp-dl-chip-bg); color: var(--pp-dl-chip-ink);
+    font-size: 0.875em; line-height: 1.5; overflow-wrap: anywhere;
+}
+.pp-dl__chip--automatic { background: var(--pp-dl-auto-bg); color: var(--pp-dl-auto-ink); }
+.pp-dl__code { font-family: var(--pp-dl-mono); }
+
+.pp-dl__remove {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    min-width: 24px; min-height: 24px; margin: 0 -0.35em 0 0; padding: 0 0.25em;
+    border: 0; background: transparent; color: inherit; font: inherit; line-height: 1;
+    cursor: pointer; opacity: 0.6;
+}
+.pp-dl__remove:hover, .pp-dl__remove:focus-visible { opacity: 1; }
+.pp-dl__remove:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.pp-dl__remove[disabled] { cursor: progress; opacity: 0.3; }
+.pp-dl__remove--link { min-height: 24px; margin: 0; padding: 0.25rem 0; font-size: 0.875em; text-decoration: underline; opacity: 1; }
+
+/* "You save": a line of its own, set off by a rule. */
+.pp-dl__summary { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 0.35rem; padding-top: 0.5rem; border-top: 1px solid var(--pp-dl-rule); font-weight: 600; color: var(--pp-dl-save); }
+tr.pp-dl__summary { display: table-row; }
+tr.pp-dl__summary > td { border-top: 1px solid var(--pp-dl-rule); padding-top: 0.5rem; font-weight: 600; color: var(--pp-dl-save); }
+
+/* B: the chip is the label. */
+.pp-dl--b .pp-dl__label { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+.pp-dl--b .pp-dl__chip { font-size: 0.9375em; }
+.pp-dl--b .pp-dl__label > .pp-dl__code { display: none; }
+.pp-dl--b .pp-dl__chip--coupon { /* the chip already shows the name; the code sits in its own mono chip */ }
+
+/* C: a framed block. */
+.pp-dl--c { padding: 0.5rem 0.75rem; border: 1px solid var(--pp-dl-rule); border-radius: 0.5rem; }
+
+/* D: quiet, icon and monospace. */
+.pp-dl--d .pp-dl__chip { padding: 0; background: transparent; border-radius: 0; font-family: var(--pp-dl-mono); font-size: 0.8125em; color: var(--pp-dl-save); }
+.pp-dl--d .pp-dl__label { flex-direction: row; align-items: center; }
+.pp-dl--d .pp-dl__amount { font-family: var(--pp-dl-mono); font-size: 0.8125em; }

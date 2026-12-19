@@ -1,34 +1,48 @@
 {#
-    One line per discount: the promotion's name, the coupon code as a chip when the promotion is the
-    order's coupon, and the amount taken off. With more than one line a "You save" line adds them up.
+    One line per discount, with the amount taken off, and a "You save" line when there is more than one.
     Give it the order: {% include '@SyliusDiscountLines/lines.html.twig' with { order: order } %}
+
+    Options
+      variant       'a' (default): the promotion's name, the coupon code as a chip below it.
+                    'b': the chip is the label (icon and name).
+                    'c': a framed block with a "You save" total and a "Remove coupon" link.
+                    'd': quiet: icon and monospace text, no chip background.
+      couponRemove  {label: 'Remove coupon', attributes: {...}} adds a remove button to the coupon line
+                    (a cross on the chip; in variant 'c' a link). The host sets the attributes.
     The prices before discounts are in pp_discount_summary(order).itemsBeforeDiscounts.
+    The look is in public/css/discount-lines.css (custom properties --pp-dl-*).
 #}
 {% import '@SyliusShop/shared/macro/money.html.twig' as money %}
 
 {% set summary = pp_discount_summary(order) %}
+{% set variant = variant|default('a')|lower %}
+{% set remove = couponRemove|default(null) %}
 
 {% if summary.lines is not empty %}
-    <div class="pp-dl" data-pp-dl>
+    <div class="pp-dl pp-dl--{{ variant }}" data-pp-dl>
         {% for line in summary.lines %}
-            <div class="pp-dl-line pp-dl-line--{{ line.kind.name|lower }} d-flex align-items-center gap-2 mb-2 text-success" data-pp-dl-line>
-                <div class="pp-dl-label d-flex flex-wrap align-items-center gap-2">
-                    <span>{{ line.label }}</span>
-                    {% if line.couponCode is not null %}
-                        <span class="pp-dl-chip badge text-bg-success">{{ line.couponCode }}</span>
-                        {% if couponRemove is defined %}
-                            <button type="button" class="pp-dl-remove btn-close btn-close-white" aria-label="{{ couponRemove.label }}"{% for name, value in couponRemove.attributes|default({}) %} {{ name }}="{{ value }}"{% endfor %}></button>
+            <div class="pp-dl__line pp-dl__line--{{ line.kind.name|lower }}" data-pp-dl-line>
+                <div class="pp-dl__label">
+                    {% if variant == 'b' or variant == 'd' %}
+                        {% include '@SyliusDiscountLines/partials/chip.html.twig' with { line: line, text: line.label, remove: remove, cross: true } only %}
+                    {% else %}
+                        <span class="pp-dl__name">{{ line.label }}</span>
+                        {% if line.couponCode is not null %}
+                            {% include '@SyliusDiscountLines/partials/chip.html.twig' with { line: line, text: line.couponCode, remove: remove, cross: variant != 'c' } only %}
                         {% endif %}
                     {% endif %}
                 </div>
-                <div class="pp-dl-amount ms-auto text-end text-nowrap">{{ money.convertAndFormat(-line.amount) }}</div>
+                <div class="pp-dl__amount">{{ money.convertAndFormat(-line.amount) }}</div>
             </div>
         {% endfor %}
         {% if summary.lines|length > 1 %}
-            <div class="pp-dl-save d-flex align-items-center gap-2 mb-2 fw-bold text-success" data-pp-dl-save>
-                <div>{{ 'you_save'|trans({}, 'pp_discount_lines') }}</div>
-                <div class="ms-auto text-end text-nowrap">{{ money.convertAndFormat(summary.totalSaved) }}</div>
+            <div class="pp-dl__summary" data-pp-dl-save>
+                <span>{{ 'you_save'|trans({}, 'pp_discount_lines') }}</span>
+                <span class="pp-dl__amount">{{ money.convertAndFormat(summary.totalSaved) }}</span>
             </div>
+        {% endif %}
+        {% if variant == 'c' and remove is not null and summary.lines|filter(l => l.couponCode is not null)|length > 0 %}
+            <button type="button" class="pp-dl__remove pp-dl__remove--link"{% for name, value in remove.attributes|default({}) %} {{ name }}="{{ value }}"{% endfor %}>{{ remove.label }}</button>
         {% endif %}
     </div>
 {% endif %}

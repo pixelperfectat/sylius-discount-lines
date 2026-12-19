@@ -1,30 +1,27 @@
 {#
-    The same lines as lines.html.twig, as rows for a table of totals: a label cell and an amount
-    cell, as Sylius' order summary table. Give it the order:
+    The same lines as lines.html.twig, as rows for a table of totals: a label cell and an amount cell.
+    The label is the promotion's name with the coupon chip below it (variant 'a' only). Option: couponRemove, as there.
     {% include '@SyliusDiscountLines/lines_table.html.twig' with { order: order } only %}
 #}
 {% import '@SyliusShop/shared/macro/money.html.twig' as money %}
 
 {% set summary = pp_discount_summary(order) %}
+{% set remove = couponRemove|default(null) %}
 
 {% for line in summary.lines %}
-    <tr class="pp-dl-line pp-dl-line--{{ line.kind.name|lower }} text-success" data-pp-dl-line>
-        <td class="pp-dl-label text-end w-75">
-            {{ line.label }}
+    <tr class="pp-dl__line pp-dl__line--{{ line.kind.name|lower }}" data-pp-dl-line>
+        <td class="pp-dl__label">
+            <span class="pp-dl__name">{{ line.label }}</span>
             {% if line.couponCode is not null %}
-                <span class="pp-dl-chip badge text-bg-success">{{ line.couponCode }}</span>
-                {% if couponRemove is defined %}
-                    <button type="button" class="pp-dl-remove btn-close btn-close-white" aria-label="{{ couponRemove.label }}"{% for name, value in couponRemove.attributes|default({}) %} {{ name }}="{{ value }}"{% endfor %}></button>
-                {% endif %}
+                {% include '@SyliusDiscountLines/partials/chip.html.twig' with { line: line, text: line.couponCode, remove: remove, cross: true } only %}
             {% endif %}
-            :
         </td>
-        <td class="pp-dl-amount text-end text-nowrap">{{ money.convertAndFormat(-line.amount) }}</td>
+        <td class="pp-dl__amount">{{ money.convertAndFormat(-line.amount) }}</td>
     </tr>
 {% endfor %}
 {% if summary.lines|length > 1 %}
-    <tr class="pp-dl-save fw-bold text-success" data-pp-dl-save>
-        <td class="text-end w-75">{{ 'you_save'|trans({}, 'pp_discount_lines') }}:</td>
-        <td class="text-end text-nowrap">{{ money.convertAndFormat(summary.totalSaved) }}</td>
+    <tr class="pp-dl__summary" data-pp-dl-save>
+        <td class="pp-dl__label">{{ 'you_save'|trans({}, 'pp_discount_lines') }}</td>
+        <td class="pp-dl__amount">{{ money.convertAndFormat(summary.totalSaved) }}</td>
     </tr>
 {% endif %}

@@ -6,6 +6,14 @@ All notable changes to this package are in this file. The format follows
 
 ## [Unreleased]
 
+### Changed
+- The lines use BEM classes (`pp-dl__line`, `pp-dl__chip`, `pp-dl__remove`) and no Bootstrap classes; the look is in `public/css/discount-lines.css`, set by `--pp-dl-*` custom properties.
+
+### Added
+- Layout variants `a` (default), `b`, `c`, `d` through the `variant` option of `lines.html.twig`.
+- Icons for automatic promotions and coupons; the remove button is a cross on the chip (a link in variant `c`).
+- The `you_saved` text for a compact "You saved" line.
+
 ### Added
 - `OrderDiscountReader`: one line per promotion from the promotion adjustments of a Sylius order
   (unit and item promotions, order promotions; shipping promotions are left to the shipping price), grouped by promotion code,

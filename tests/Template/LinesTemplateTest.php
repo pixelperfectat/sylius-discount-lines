@@ -30,7 +30,7 @@ final class LinesTemplateTest extends TestCase
         self::assertStringContainsString('15% off T-shirts', $html);
         self::assertStringContainsString('-3.74', $html);
         self::assertStringContainsString('-3.98', $html);
-        self::assertSame(1, substr_count($html, 'pp-dl-chip'));
+        self::assertSame(1, substr_count($html, 'pp-dl__chip pp-dl__chip--coupon'));
         self::assertStringContainsString('SAMPLE10', $html);
         // The "You save" line (the stub filter returns the key) with both lines added up.
         self::assertStringContainsString('you_save', $html);
@@ -58,7 +58,7 @@ final class LinesTemplateTest extends TestCase
     {
         $html = $this->render(self::orderWithTwoDiscounts(), '@SyliusDiscountLines/lines_table.html.twig');
 
-        self::assertSame(2, substr_count($html, '<tr class="pp-dl-line'));
+        self::assertSame(2, substr_count($html, '<tr class="pp-dl__line'));
         self::assertSame(1, substr_count($html, 'data-pp-dl-save'));
         self::assertStringContainsString('SAMPLE10', $html);
         self::assertStringContainsString('7.72', $html);
@@ -70,18 +70,37 @@ final class LinesTemplateTest extends TestCase
         $remove = ['label' => 'Remove coupon', 'attributes' => ['data-action' => 'click->x#remove']];
 
         $with = $this->render(self::orderWithTwoDiscounts(), '@SyliusDiscountLines/lines.html.twig', $remove);
-        self::assertSame(1, substr_count($with, 'pp-dl-remove'));
+        self::assertSame(1, substr_count($with, 'pp-dl__remove'));
         self::assertStringContainsString('aria-label="Remove coupon"', $with);
         self::assertStringContainsString('data-action="click-&gt;x#remove"', $with);
 
         $table = $this->render(self::orderWithTwoDiscounts(), '@SyliusDiscountLines/lines_table.html.twig', $remove);
-        self::assertSame(1, substr_count($table, 'pp-dl-remove'));
+        self::assertSame(1, substr_count($table, 'pp-dl__remove'));
 
-        self::assertStringNotContainsString('pp-dl-remove', $this->render(self::orderWithTwoDiscounts()));
+        self::assertStringNotContainsString('pp-dl__remove', $this->render(self::orderWithTwoDiscounts()));
+    }
+
+    #[Test]
+    public function itRendersTheVariantsAsTheirOwnClassAndLayout(): void
+    {
+        $remove = ['label' => 'Remove coupon', 'attributes' => []];
+        $order = self::orderWithTwoDiscounts();
+
+        $b = $this->render($order, '@SyliusDiscountLines/lines.html.twig', $remove, 'b');
+        self::assertStringContainsString('pp-dl pp-dl--b', $b);
+        // In B the chip carries the promotion's name.
+        self::assertStringContainsString('<span class="pp-dl__chip-text">15% off T-shirts</span>', $b);
+
+        $c = $this->render($order, '@SyliusDiscountLines/lines.html.twig', $remove, 'c');
+        self::assertStringContainsString('pp-dl pp-dl--c', $c);
+        self::assertStringContainsString('pp-dl__remove--link', $c);
+        self::assertSame(1, substr_count($c, '<button'));
+
+        self::assertStringContainsString('pp-dl pp-dl--a', $this->render($order));
     }
 
     /** @param array<string, mixed> $extra */
-    private function render(Order $order, string $template = '@SyliusDiscountLines/lines.html.twig', array $extra = []): string
+    private function render(Order $order, string $template = '@SyliusDiscountLines/lines.html.twig', array $extra = [], ?string $variant = null): string
     {
         $loader = new FilesystemLoader();
         $loader->addPath(dirname(__DIR__, 2).'/templates', 'SyliusDiscountLines');
@@ -90,7 +109,7 @@ final class LinesTemplateTest extends TestCase
         $twig->addExtension(new DiscountSummaryExtension(new OrderDiscountReader()));
         $twig->addFilter(new TwigFilter('trans', static fn (string $key): string => $key));
 
-        return $twig->render($template, ['order' => $order] + ($extra === [] ? [] : ['couponRemove' => $extra]));
+        return $twig->render($template, ['order' => $order] + ($extra === [] ? [] : ['couponRemove' => $extra]) + (null === $variant ? [] : ['variant' => $variant]));
     }
 
     private static function orderWithTwoDiscounts(): Order
