@@ -57,7 +57,7 @@ final class LinesTemplateTest extends TestCase
     {
         $loader = new FilesystemLoader();
         $loader->addPath(dirname(__DIR__, 2).'/templates', 'SyliusDiscountLines');
-        $loader->addPath(dirname(__DIR__).'/Fixtures/templates', 'SyliusShop');
+        $loader->addPath(__DIR__.'/../Fixtures/templates', 'SyliusShop');
         $twig = new Environment($loader, ['strict_variables' => true]);
         $twig->addExtension(new DiscountSummaryExtension(new OrderDiscountReader()));
         $twig->addFilter(new TwigFilter('trans', static fn (string $key): string => $key));
