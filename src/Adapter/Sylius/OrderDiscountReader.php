@@ -23,7 +23,6 @@ final class OrderDiscountReader
         AdjustmentInterface::ORDER_UNIT_PROMOTION_ADJUSTMENT => DiscountKind::Items,
         AdjustmentInterface::ORDER_ITEM_PROMOTION_ADJUSTMENT => DiscountKind::Items,
         AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT => DiscountKind::Order,
-        AdjustmentInterface::ORDER_SHIPPING_PROMOTION_ADJUSTMENT => DiscountKind::Shipping,
     ];
 
     public function read(OrderInterface $order): DiscountSummary

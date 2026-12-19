@@ -1,0 +1,27 @@
+{#
+    The same lines as lines.html.twig, as rows for a table of totals: a label cell and an amount
+    cell, as Sylius' order summary table. Give it the order:
+    {% include '@SyliusDiscountLines/lines_table.html.twig' with { order: order } only %}
+#}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+
+{% set summary = pp_discount_summary(order) %}
+
+{% for line in summary.lines %}
+    <tr class="pp-dl-line pp-dl-line--{{ line.kind.name|lower }} text-success" data-pp-dl-line>
+        <td class="pp-dl-label text-end w-75">
+            {{ line.label }}
+            {% if line.couponCode is not null %}
+                <span class="pp-dl-chip badge text-bg-success">{{ line.couponCode }}</span>
+            {% endif %}
+            :
+        </td>
+        <td class="pp-dl-amount text-end text-nowrap">{{ money.convertAndFormat(-line.amount) }}</td>
+    </tr>
+{% endfor %}
+{% if summary.lines|length > 1 %}
+    <tr class="pp-dl-save fw-bold text-success" data-pp-dl-save>
+        <td class="text-end w-75">{{ 'you_save'|trans({}, 'pp_discount_lines') }}:</td>
+        <td class="text-end text-nowrap">{{ money.convertAndFormat(summary.totalSaved) }}</td>
+    </tr>
+{% endif %}

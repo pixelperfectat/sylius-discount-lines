@@ -15,8 +15,7 @@ Items total:                         €39.80
 You save                             €7.72
 ```
 
-It covers unit and item promotions, order promotions and shipping promotions (free shipping).
-Catalog promotions change the price of the product and have no adjustment, so they are not listed.
+It covers unit and item promotions and order promotions. Shipping promotions (free shipping) are not listed: the shipping price shows them, struck out or as a lower figure, and a line would count the saving twice. Catalog promotions change the price of the product and have no adjustment, so they are not listed either.
 
 ## Install
 
@@ -41,6 +40,8 @@ choose where the lines go.
 {% include '@SyliusDiscountLines/lines.html.twig' with { order: order } only %}
 ```
 
+`@SyliusDiscountLines/lines_table.html.twig` renders the same lines as table rows (a label cell and an amount cell), for a table of totals.
+
 `pp_discount_summary(order)` returns a `DiscountSummary` with `itemsBeforeDiscounts` (minor units),
 `lines` (each with `label`, `amount`, `kind` and `couponCode`) and `totalSaved()`.
 
@@ -50,7 +51,7 @@ Sylius' own `items_total` is the price after the unit discounts, which is why th
 add up without that second change.
 
 The markup uses Bootstrap 5 classes plus these hooks for your own CSS: `.pp-dl`, `.pp-dl-line`,
-`.pp-dl-line--items`, `--order`, `--shipping`, `.pp-dl-label`, `.pp-dl-chip`, `.pp-dl-amount` and
+`.pp-dl-line--items`, `--order`, `.pp-dl-label`, `.pp-dl-chip`, `.pp-dl-amount` and
 `.pp-dl-save`. The only translated text is "You save" (domain `pp_discount_lines`, English and
 German).
 

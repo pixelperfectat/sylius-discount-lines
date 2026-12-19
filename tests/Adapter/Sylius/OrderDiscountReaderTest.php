@@ -80,18 +80,17 @@ final class OrderDiscountReaderTest extends TestCase
     }
 
     #[Test]
-    public function itShowsFreeShippingAsItsOwnLineAfterTheOthers(): void
+    public function itLeavesAShippingPromotionOutBecauseTheShippingPriceShowsIt(): void
     {
         $order = new Order();
         $item = self::item($order, 9000);
-        $order->addAdjustment(self::adjustment(AdjustmentInterface::ORDER_SHIPPING_PROMOTION_ADJUSTMENT, 'Sample: free shipping', -2713));
-        self::adjust($item, AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT, 'Sample: 5% off', -450);
+        $order->addAdjustment(self::adjustment(AdjustmentInterface::ORDER_SHIPPING_PROMOTION_ADJUSTMENT, 'Sample: free shipping', -2713, 'free_shipping'));
+        self::adjust($item, AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT, 'Sample: 5% off', -450, 'five_off');
 
-        $lines = new OrderDiscountReader()->read($order)->lines;
+        $summary = new OrderDiscountReader()->read($order);
 
-        self::assertSame(['Sample: 5% off', 'Sample: free shipping'], array_map(static fn (DiscountLine $line): string => $line->label, $lines));
-        self::assertSame(DiscountKind::Shipping, $lines[1]->kind);
-        self::assertSame(2713, $lines[1]->amount);
+        self::assertSame(['Sample: 5% off'], array_map(static fn (DiscountLine $line): string => $line->label, $summary->lines));
+        self::assertSame(450, $summary->totalSaved());
     }
 
     #[Test]

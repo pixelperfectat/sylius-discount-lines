@@ -7,7 +7,7 @@ What one promotion takes off an order, in minor units, more than zero. `Model\Di
 _Avoid_: adjustment (that is Sylius' record; a line adds up all the adjustments of one promotion).
 
 ### Discount kind
-What a discount reduces: the items (unit and item promotions), the order, or the shipping cost.
+What a discount reduces: the items (unit and item promotions) or the order. Shipping promotions are not a kind: the shipping price shows them.
 `Model\DiscountKind`. The case order is the order of the lines on the page. _Avoid_: type.
 
 ### Discount summary

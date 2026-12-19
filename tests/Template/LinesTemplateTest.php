@@ -53,7 +53,18 @@ final class LinesTemplateTest extends TestCase
         self::assertSame('', trim($this->render($empty)));
     }
 
-    private function render(Order $order): string
+    #[Test]
+    public function itRendersTheSameLinesAsTableRows(): void
+    {
+        $html = $this->render(self::orderWithTwoDiscounts(), '@SyliusDiscountLines/lines_table.html.twig');
+
+        self::assertSame(2, substr_count($html, '<tr class="pp-dl-line'));
+        self::assertSame(1, substr_count($html, 'data-pp-dl-save'));
+        self::assertStringContainsString('SAMPLE10', $html);
+        self::assertStringContainsString('7.72', $html);
+    }
+
+    private function render(Order $order, string $template = '@SyliusDiscountLines/lines.html.twig'): string
     {
         $loader = new FilesystemLoader();
         $loader->addPath(dirname(__DIR__, 2).'/templates', 'SyliusDiscountLines');
@@ -62,7 +73,7 @@ final class LinesTemplateTest extends TestCase
         $twig->addExtension(new DiscountSummaryExtension(new OrderDiscountReader()));
         $twig->addFilter(new TwigFilter('trans', static fn (string $key): string => $key));
 
-        return $twig->render('@SyliusDiscountLines/lines.html.twig', ['order' => $order]);
+        return $twig->render($template, ['order' => $order]);
     }
 
     private static function orderWithTwoDiscounts(): Order

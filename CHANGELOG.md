@@ -8,9 +8,9 @@ All notable changes to this package are in this file. The format follows
 
 ### Added
 - `OrderDiscountReader`: one line per promotion from the promotion adjustments of a Sylius order
-  (unit and item promotions, order promotions, shipping promotions), grouped by promotion code,
+  (unit and item promotions, order promotions; shipping promotions are left to the shipping price), grouped by promotion code,
   with the coupon code on the line of the promotion that owns the coupon.
 - The price of the items before discounts (`DiscountSummary::itemsBeforeDiscounts`) and the total
   saved (`DiscountSummary::totalSaved()`).
 - The Twig function `pp_discount_summary(order)` and the template `@SyliusDiscountLines/lines.html.twig`
-  with a "You save" line for two or more discounts. English and German text.
+  with a "You save" line for two or more discounts, and `lines_table.html.twig` with the same lines as table rows. English and German text.
