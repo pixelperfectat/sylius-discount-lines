@@ -12,9 +12,10 @@ use Sylius\Component\Core\Model\OrderInterface;
 
 /**
  * Turns the promotion adjustments of an order into one line per promotion. Sylius shares an order
- * discount out over every unit, so the amounts of one promotion are added up by its label (the
- * promotion's name). The coupon code is not on the adjustment: it is put on the line of the
- * promotion that owns the order's coupon.
+ * discount out over every unit, so the amounts of one promotion are added up by the promotion's
+ * code (the adjustment's origin code; the label, which is the name, when an adjustment has none).
+ * The coupon code is not on the adjustment: it is put on the line of the promotion that owns the
+ * order's coupon.
  */
 final class OrderDiscountReader
 {
@@ -27,7 +28,7 @@ final class OrderDiscountReader
 
     public function read(OrderInterface $order): DiscountSummary
     {
-        /** @var array<string, array{label: string, kind: DiscountKind, amount: int}> $sums */
+        /** @var array<string, array{label: string, kind: DiscountKind, amount: int, code: ?string}> $sums */
         $sums = [];
         foreach ($order->getAdjustmentsRecursively() as $adjustment) {
             $kind = self::KINDS[$adjustment->getType() ?? ''] ?? null;
@@ -35,13 +36,15 @@ final class OrderDiscountReader
                 continue;
             }
             $label = (string) $adjustment->getLabel();
-            $key = $kind->value.'|'.$label;
-            $sums[$key] ??= ['label' => $label, 'kind' => $kind, 'amount' => 0];
+            $code = $adjustment->getOriginCode();
+            $key = $kind->value.'|'.($code ?? 'label:'.$label);
+            $sums[$key] ??= ['label' => $label, 'kind' => $kind, 'amount' => 0, 'code' => $code];
             $sums[$key]['amount'] += -$adjustment->getAmount();
         }
 
         $coupon = $order->getPromotionCoupon();
-        $couponLabel = $coupon?->getPromotion()?->getName();
+        $couponPromotion = $coupon?->getPromotion();
+        $couponPromotionCode = $couponPromotion?->getCode();
         $couponCode = $coupon?->getCode();
 
         $lines = [];
@@ -50,7 +53,7 @@ final class OrderDiscountReader
                 $sum['label'],
                 $sum['amount'],
                 $sum['kind'],
-                DiscountKind::Order === $sum['kind'] && null !== $couponLabel && $couponLabel === $sum['label'] ? $couponCode : null,
+                DiscountKind::Order === $sum['kind'] && self::ownsCoupon($sum['label'], $sum['code'], $couponPromotion?->getName(), $couponPromotionCode) ? $couponCode : null,
             );
         }
         usort($lines, static fn (DiscountLine $a, DiscountLine $b): int => $a->kind->value <=> $b->kind->value);
@@ -62,5 +65,18 @@ final class OrderDiscountReader
 
         // Not getItemsSubtotal(): Sylius takes the unit discounts off that figure.
         return new DiscountSummary($gross, $lines);
+    }
+
+    /**
+     * The promotion owns the coupon when its code is the coupon promotion's code; an adjustment
+     * without an origin code (made by code outside Sylius' own) is matched by the name.
+     */
+    private static function ownsCoupon(string $label, ?string $code, ?string $promotionName, ?string $promotionCode): bool
+    {
+        if (null !== $code) {
+            return null !== $promotionCode && $code === $promotionCode;
+        }
+
+        return null !== $promotionName && $label === $promotionName;
     }
 }

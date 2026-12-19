@@ -5,8 +5,8 @@
   "license": "MIT",
   "require": {
     "php": "^8.6",
-    "sylius/core-bundle": "^2.1",
-    "sylius/shop-bundle": "^2.1",
+    "sylius/core-bundle": "^2.3",
+    "sylius/shop-bundle": "^2.3",
     "symfony/config": "^7.4 || ^8.0",
     "symfony/dependency-injection": "^7.4 || ^8.0",
     "symfony/http-kernel": "^7.4 || ^8.0",

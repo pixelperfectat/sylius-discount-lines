@@ -16,7 +16,8 @@ no AI tool. Activate the hooks once: `vendor/bin/captainhook install -f -c vendo
 
 ## Decisions specific to this package
 
-- (none yet; record each one as an ADR in docs/adr/ and link it here)
+- Group the promotion adjustments by promotion code, not by name: `docs/adr/0002-group-adjustments-by-promotion-code.md`.
+- The price before discounts is unit price times quantity, not Sylius' `itemsSubtotal`: `docs/adr/0003-price-before-discounts-is-unit-price-times-quantity.md`.
 
 ## Vocabulary
 

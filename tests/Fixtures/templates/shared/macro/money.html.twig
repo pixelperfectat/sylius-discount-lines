@@ -1,0 +1,2 @@
+{# A stand-in for @SyliusShop's money macro: minor units as "-3.98" with a minus sign. #}
+{% macro convertAndFormat(amount) %}{{ (amount < 0 ? '-' : '') ~ (amount|abs / 100)|number_format(2, '.', '') }}{% endmacro %}

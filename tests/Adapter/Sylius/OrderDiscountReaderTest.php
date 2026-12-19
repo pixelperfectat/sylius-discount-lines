@@ -30,12 +30,13 @@ final class OrderDiscountReaderTest extends TestCase
         $calendar = self::item($order, 1490);
 
         // 15% off the shirt, one adjustment on its unit.
-        self::adjust($shirt, AdjustmentInterface::ORDER_UNIT_PROMOTION_ADJUSTMENT, 'Sample: 15% off every T-shirt', -374);
+        self::adjust($shirt, AdjustmentInterface::ORDER_UNIT_PROMOTION_ADJUSTMENT, 'Sample: 15% off every T-shirt', -374, 'shirts');
         // 10% off the order with a coupon, shared out over the two units (224 + 174 = 398).
-        self::adjust($shirt, AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT, 'Sample: 10% off the order', -224);
-        self::adjust($calendar, AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT, 'Sample: 10% off the order', -174);
+        self::adjust($shirt, AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT, 'Sample: 10% off the order', -224, 'coupon_10');
+        self::adjust($calendar, AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT, 'Sample: 10% off the order', -174, 'coupon_10');
         $promotion = new Promotion();
         $promotion->setName('Sample: 10% off the order');
+        $promotion->setCode('coupon_10');
         $coupon = new PromotionCoupon();
         $coupon->setCode('SAMPLE10');
         $promotion->addCoupon($coupon);
@@ -54,6 +55,28 @@ final class OrderDiscountReaderTest extends TestCase
         self::assertSame(DiscountKind::Order, $summary->lines[1]->kind);
         self::assertSame('SAMPLE10', $summary->lines[1]->couponCode);
         self::assertSame(772, $summary->totalSaved());
+    }
+
+    #[Test]
+    public function itKeepsTwoPromotionsWithTheSameNameApartAndPutsTheCouponOnTheRightOne(): void
+    {
+        $order = new Order();
+        $item = self::item($order, 5000);
+        self::adjust($item, AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT, 'Spring sale', -100, 'sale_auto');
+        self::adjust($item, AdjustmentInterface::ORDER_PROMOTION_ADJUSTMENT, 'Spring sale', -250, 'sale_coupon');
+        $promotion = new Promotion();
+        $promotion->setName('Spring sale');
+        $promotion->setCode('sale_coupon');
+        $coupon = new PromotionCoupon();
+        $coupon->setCode('SPRING');
+        $promotion->addCoupon($coupon);
+        $order->setPromotionCoupon($coupon);
+
+        $lines = new OrderDiscountReader()->read($order)->lines;
+
+        self::assertCount(2, $lines);
+        self::assertSame([100, 250], array_map(static fn (DiscountLine $line): int => $line->amount, $lines));
+        self::assertSame([null, 'SPRING'], array_map(static fn (DiscountLine $line): ?string => $line->couponCode, $lines));
     }
 
     #[Test]
@@ -105,16 +128,17 @@ final class OrderDiscountReaderTest extends TestCase
         return $item;
     }
 
-    private static function adjust(OrderItem $item, string $type, string $label, int $amount): void
+    private static function adjust(OrderItem $item, string $type, string $label, int $amount, ?string $code = null): void
     {
         $unit = $item->getUnits()->first();
         self::assertInstanceOf(OrderItemUnit::class, $unit);
-        $unit->addAdjustment(self::adjustment($type, $label, $amount));
+        $unit->addAdjustment(self::adjustment($type, $label, $amount, $code));
     }
 
-    private static function adjustment(string $type, string $label, int $amount): Adjustment
+    private static function adjustment(string $type, string $label, int $amount, ?string $code = null): Adjustment
     {
         $adjustment = new Adjustment();
+        $adjustment->setOriginCode($code);
         $adjustment->setType($type);
         $adjustment->setLabel($label);
         $adjustment->setAmount($amount);

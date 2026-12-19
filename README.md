@@ -24,7 +24,7 @@ Catalog promotions change the price of the product and have no adjustment, so th
 composer require pixelperfectat/sylius-discount-lines
 ```
 
-Needs PHP 8.6 or later and Sylius 2.1 or later. Symfony Flex registers the bundle. Without Flex,
+Needs PHP 8.6 or later and Sylius 2.3 or later (tested with 2.3.3). Symfony Flex registers the bundle. Without Flex,
 add `PixelPerfect\SyliusDiscountLinesBundle\SyliusDiscountLinesBundle::class => ['all' => true]` to
 `config/bundles.php`.
 
@@ -56,10 +56,13 @@ German).
 
 ## How it reads the order
 
-Sylius shares an order discount out over every unit and stores the promotion's name as the label of
-each adjustment. The reader adds the amounts up by label. The coupon code is not on the adjustment,
-so it is put on the line whose label is the name of the promotion that owns the order's coupon.
-Two promotions with the same name are shown as one line.
+Sylius shares an order discount out over every unit. Every adjustment carries the code of its
+promotion (the origin code), so the reader adds the amounts up by that code: two promotions with
+the same name stay two lines. The label of the line is the promotion's name. The coupon code is
+not on the adjustment, so it goes on the line of the promotion that owns the order's coupon.
+
+The price before discounts is the unit price times the quantity of every item. Sylius' own
+`itemsSubtotal` is not used, because it already has the unit discounts taken off.
 
 ## Develop
 
